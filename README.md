@@ -1,6 +1,6 @@
 # ✨ Cool Todolist
 
-一個單檔案、零依賴的炫酷 Todo 應用。打開 `todolist.html` 即可使用。
+一個單檔案、零依賴的炫酷 Todo 應用。打開 `index.html` 即可使用，或訪問 [線上版本](https://xinghanguo1019.github.io/cool-todolist/)。
 
 ## 特色
 
@@ -19,4 +19,4 @@
 
 ## 使用
 
-直接用瀏覽器打開 `todolist.html`，或部署到任何靜態網站（GitHub Pages、Vercel、Netlify 等）。
+直接用瀏覽器打開 `index.html`，或部署到任何靜態網站（GitHub Pages、Vercel、Netlify 等）。
