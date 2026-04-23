@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ 炫酷 Todo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --glow: 0 0 20px rgba(139, 92, 246, 0.5);
+    --accent: #a78bfa;
+    --accent2: #ec4899;
+    --accent3: #06b6d4;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    color: #fff;
+    overflow-x: hidden;
+    background: #0a0a1a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* Animated gradient background */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(circle at 20% 20%, #4c1d95 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, #831843 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, #0c4a6e 0%, transparent 60%),
+      #0a0a1a;
+    animation: bgShift 15s ease infinite alternate;
+  }
+  @keyframes bgShift {
+    0%   { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(60deg); }
+  }
+
+  /* Floating orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    z-index: -1;
+    animation: float 20s ease-in-out infinite;
+  }
+  .orb:nth-child(1) { width: 300px; height: 300px; background: #8b5cf6; top: 10%; left: 10%; }
+  .orb:nth-child(2) { width: 400px; height: 400px; background: #ec4899; bottom: 10%; right: 10%; animation-delay: -5s; }
+  .orb:nth-child(3) { width: 250px; height: 250px; background: #06b6d4; top: 50%; left: 50%; animation-delay: -10s; }
+  @keyframes float {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%     { transform: translate(50px,-50px) scale(1.1); }
+    66%     { transform: translate(-50px,50px) scale(0.9); }
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  header { text-align: center; margin-bottom: 24px; }
+  h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a78bfa, #ec4899, #06b6d4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    background-size: 200% 200%;
+    animation: gradientMove 4s ease infinite;
+    letter-spacing: -0.02em;
+  }
+  @keyframes gradientMove {
+    0%,100% { background-position: 0% 50%; }
+    50%     { background-position: 100% 50%; }
+  }
+  .subtitle { color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-top: 4px; }
+
+  .stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+  .stat:hover { transform: translateY(-2px); }
+  .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .input-wrap {
+    flex: 1;
+    position: relative;
+  }
+  input[type="text"] {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: #fff;
+    font-size: 1rem;
+    transition: all 0.3s;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    background: rgba(255,255,255,0.1);
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+  input[type="text"]::placeholder { color: rgba(255,255,255,0.4); }
+
+  select.priority {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 12px;
+    color: #fff;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+  }
+  select.priority option { background: #1a1a2e; }
+
+  button.add {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    padding: 0 24px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(167, 139, 250, 0.4);
+  }
+  button.add:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(236, 72, 153, 0.5); }
+  button.add:active { transform: translateY(0); }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    justify-content: center;
+  }
+  .filter-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 999px;
+    padding: 6px 16px;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .filter-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 2px 12px rgba(167, 139, 250, 0.4);
+  }
+
+  .list {
+    list-style: none;
+    max-height: 45vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .list::-webkit-scrollbar { width: 6px; }
+  .list::-webkit-scrollbar-track { background: transparent; }
+  .list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    transition: all 0.3s;
+    animation: slideIn 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .item:hover { background: rgba(255,255,255,0.07); transform: translateX(4px); }
+  .item.removing { animation: slideOut 0.3s ease forwards; }
+  @keyframes slideOut {
+    to { opacity: 0; transform: translateX(100px); height: 0; padding: 0; margin: 0; border-width: 0; }
+  }
+  .item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--prio-color, var(--accent));
+  }
+  .item[data-priority="high"]   { --prio-color: #ef4444; }
+  .item[data-priority="medium"] { --prio-color: #f59e0b; }
+  .item[data-priority="low"]    { --prio-color: #10b981; }
+
+  .check {
+    width: 22px; height: 22px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+  .check:hover { border-color: var(--accent); }
+  .item.done .check {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color: transparent;
+  }
+  .check svg { opacity: 0; transition: opacity 0.2s; width: 14px; height: 14px; }
+  .item.done .check svg { opacity: 1; }
+
+  .text {
+    flex: 1;
+    color: #fff;
+    word-break: break-word;
+    transition: all 0.3s;
+  }
+  .item.done .text {
+    text-decoration: line-through;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .del {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+  }
+  .del:hover { color: #ef4444; background: rgba(239,68,68,0.1); transform: scale(1.1); }
+
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(255,255,255,0.4);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 8px; opacity: 0.5; }
+
+  .clear-done {
+    display: block;
+    margin: 12px auto 0;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .clear-done:hover { background: rgba(239,68,68,0.1); color: #ef4444; border-color: rgba(239,68,68,0.3); }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+
+  <div class="app">
+    <header>
+      <h1>✨ 炫酷 Todo</h1>
+      <div class="subtitle">讓待辦清單也閃閃發光</div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">總計</div></div>
+      <div class="stat"><div class="stat-num" id="statActive">0</div><div class="stat-label">進行中</div></div>
+      <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-label">已完成</div></div>
+    </div>
+
+    <div class="input-row">
+      <div class="input-wrap">
+        <input type="text" id="input" placeholder="想做什麼？按 Enter 新增..." maxlength="200">
+      </div>
+      <select class="priority" id="priority">
+        <option value="low">🟢 低</option>
+        <option value="medium" selected>🟡 中</option>
+        <option value="high">🔴 高</option>
+      </select>
+      <button class="add" id="addBtn">+</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="active">進行中</button>
+      <button class="filter-btn" data-filter="done">已完成</button>
+    </div>
+
+    <ul class="list" id="list"></ul>
+    <button class="clear-done" id="clearDone">清除已完成</button>
+  </div>
+
+<script>
+const STORAGE_KEY = 'cool-todo-v1';
+let todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let filter = 'all';
+
+const $ = id => document.getElementById(id);
+const input = $('input'), prioSel = $('priority'), list = $('list');
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(todos)); }
+
+function addTodo() {
+  const text = input.value.trim();
+  if (!text) return;
+  todos.unshift({
+    id: Date.now() + Math.random(),
+    text,
+    priority: prioSel.value,
+    done: false,
+    createdAt: Date.now()
+  });
+  input.value = '';
+  save(); render();
+}
+
+function toggle(id) {
+  const t = todos.find(t => t.id === id);
+  if (t) { t.done = !t.done; save(); render(); }
+}
+
+function remove(id) {
+  const el = list.querySelector(`[data-id="${id}"]`);
+  if (el) {
+    el.classList.add('removing');
+    setTimeout(() => {
+      todos = todos.filter(t => t.id !== id);
+      save(); render();
+    }, 300);
+  }
+}
+
+function clearDone() {
+  const doneItems = list.querySelectorAll('.item.done');
+  doneItems.forEach(el => el.classList.add('removing'));
+  setTimeout(() => {
+    todos = todos.filter(t => !t.done);
+    save(); render();
+  }, 300);
+}
+
+function render() {
+  const filtered = todos.filter(t =>
+    filter === 'all' ? true :
+    filter === 'active' ? !t.done :
+    t.done
+  );
+
+  $('statTotal').textContent = todos.length;
+  $('statActive').textContent = todos.filter(t => !t.done).length;
+  $('statDone').textContent = todos.filter(t => t.done).length;
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">🌙</div><div>${todos.length === 0 ? '還沒有任務，開始添加吧！' : '這裡空空的'}</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => `
+    <li class="item ${t.done ? 'done' : ''}" data-id="${t.id}" data-priority="${t.priority}">
+      <div class="check" onclick="toggle(${t.id})">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="text">${escapeHtml(t.text)}</div>
+      <button class="del" onclick="remove(${t.id})" title="刪除">✕</button>
+    </li>
+  `).join('');
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+$('addBtn').addEventListener('click', addTodo);
+input.addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+$('clearDone').addEventListener('click', clearDone);
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filter = btn.dataset.filter;
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
