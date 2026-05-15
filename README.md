@@ -1,22 +1,22 @@
 # ✨ Cool Todolist
 
-一個單檔案、零依賴的炫酷 Todo 應用。打開 `index.html` 即可使用，或訪問 [線上版本](https://xinghanguo1019.github.io/cool-todolist/)。
+A single-file, zero-dependency cool Todo app. Just open `index.html` to use it, or visit the [live version](https://xinghanguo1019.github.io/cool-todolist/).
 
-## 特色
+## Features
 
-- 🌈 動態漸變背景 + 浮動模糊光球
-- 💎 玻璃擬態 (glassmorphism) 半透明介面
-- 🎨 三級優先級（高/中/低）色條標記
-- 📊 實時統計（總計 / 進行中 / 已完成）
-- 🔍 三態篩選（全部 / 進行中 / 已完成）
-- 🎭 流暢的進出場動畫
-- 💾 LocalStorage 自動儲存，離線可用
-- ⌨️ Enter 快速新增
+- 🌈 Animated gradient background with floating blurred orbs
+- 💎 Glassmorphism translucent UI
+- 🎨 Three-level priority (High / Medium / Low) color bars
+- 📊 Real-time stats (Total / Active / Done)
+- 🔍 Three-state filter (All / Active / Done)
+- 🎭 Smooth enter / exit animations
+- 💾 LocalStorage auto-save, works offline
+- ⌨️ Quick add with Enter
 
-## 技術
+## Tech
 
-純 HTML + CSS + JavaScript，無框架、無建置工具、無後端。
+Pure HTML + CSS + JavaScript — no frameworks, no build tools, no backend.
 
-## 使用
+## Usage
 
-直接用瀏覽器打開 `index.html`，或部署到任何靜態網站（GitHub Pages、Vercel、Netlify 等）。
+Just open `index.html` in any browser, or deploy to any static host (GitHub Pages, Vercel, Netlify, etc.).
