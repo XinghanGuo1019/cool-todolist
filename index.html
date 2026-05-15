@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>✨ 炫酷 Todo</title>
+<title>✨ Cool Todo</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
@@ -14,7 +14,7 @@
   }
   html, body { height: 100%; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: #fff;
     overflow-x: hidden;
     background: #0a0a1a;
@@ -303,36 +303,36 @@
 
   <div class="app">
     <header>
-      <h1>✨ 炫酷 Todo</h1>
-      <div class="subtitle">讓待辦清單也閃閃發光</div>
+      <h1>✨ Cool Todo</h1>
+      <div class="subtitle">Make your to-dos shine</div>
     </header>
 
     <div class="stats">
-      <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">總計</div></div>
-      <div class="stat"><div class="stat-num" id="statActive">0</div><div class="stat-label">進行中</div></div>
-      <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-label">已完成</div></div>
+      <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total</div></div>
+      <div class="stat"><div class="stat-num" id="statActive">0</div><div class="stat-label">Active</div></div>
+      <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-label">Done</div></div>
     </div>
 
     <div class="input-row">
       <div class="input-wrap">
-        <input type="text" id="input" placeholder="想做什麼？按 Enter 新增..." maxlength="200">
+        <input type="text" id="input" placeholder="What do you want to do? Press Enter to add..." maxlength="200">
       </div>
       <select class="priority" id="priority">
-        <option value="low">🟢 低</option>
-        <option value="medium" selected>🟡 中</option>
-        <option value="high">🔴 高</option>
+        <option value="low">🟢 Low</option>
+        <option value="medium" selected>🟡 Medium</option>
+        <option value="high">🔴 High</option>
       </select>
       <button class="add" id="addBtn">+</button>
     </div>
 
     <div class="filters">
-      <button class="filter-btn active" data-filter="all">全部</button>
-      <button class="filter-btn" data-filter="active">進行中</button>
-      <button class="filter-btn" data-filter="done">已完成</button>
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="done">Done</button>
     </div>
 
     <ul class="list" id="list"></ul>
-    <button class="clear-done" id="clearDone">清除已完成</button>
+    <button class="clear-done" id="clearDone">Clear completed</button>
   </div>
 
 <script>
@@ -396,7 +396,7 @@ function render() {
   $('statDone').textContent = todos.filter(t => t.done).length;
 
   if (filtered.length === 0) {
-    list.innerHTML = `<div class="empty"><div class="empty-icon">🌙</div><div>${todos.length === 0 ? '還沒有任務，開始添加吧！' : '這裡空空的'}</div></div>`;
+    list.innerHTML = `<div class="empty"><div class="empty-icon">🌙</div><div>${todos.length === 0 ? 'No tasks yet — add one to get started!' : 'Nothing here'}</div></div>`;
     return;
   }
 
@@ -406,7 +406,7 @@ function render() {
         <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
       <div class="text">${escapeHtml(t.text)}</div>
-      <button class="del" onclick="remove(${t.id})" title="刪除">✕</button>
+      <button class="del" onclick="remove(${t.id})" title="Delete">✕</button>
     </li>
   `).join('');
 }
